@@ -87,18 +87,17 @@ public class PhysicalTntEntity extends BlockPhysicsEntity implements TraceableEn
 
     private void explode() {
         if (this.level() instanceof ServerLevel serverWorld) {
-            float f = 5F;
+            float power = 5F;
             var pos = this.getBoundingBox().getCenter();
 
-            var explosion = new PhysicalExplosion(serverWorld, this, null, null, pos, f, false, Explosion.BlockInteraction.DESTROY_WITH_DECAY);
+            var explosion = new PhysicalExplosion(serverWorld, this, null, null, pos, power, false, Explosion.BlockInteraction.DESTROY_WITH_DECAY);
             var c = explosion.explode();
 
             ParticleOptions particleEffect = explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER;
             for (var player : serverWorld.players())
                 if (player.distanceToSqr(pos) < 4096.0) {
-                    var optional = Optional.ofNullable(explosion.getHitPlayers().get(player));
-                    player.connection.send(new ClientboundExplodePacket(pos, f, c, optional, particleEffect, SoundEvents.GENERIC_EXPLODE,
-                            WeightedList.<ExplosionParticleInfo>builder().add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F)).add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F)).build(), true));
+                    player.connection.send(new ClientboundExplodePacket(pos, power, c, Optional.of(particleEffect), Optional.of(SoundEvents.GENERIC_EXPLODE),
+                            WeightedList.<ExplosionParticleInfo>builder().add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F)).add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F)).build()));
                 }
         }
 
